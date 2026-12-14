@@ -16,8 +16,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/components/LibraryList.kt
 import app.gamenative.data.LibraryItem
+=======
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.data.LibraryItem
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/components/LibraryList.kt
 
 @Composable
 internal fun LibraryList(
@@ -40,7 +46,7 @@ internal fun LibraryList(
             ) {
                 Text(
                     modifier = Modifier.padding(24.dp),
-                    text = "No items listed with selection",
+                    text = stringResource(R.string.library_no_items),
                 )
             }
         }

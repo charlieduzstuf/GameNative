@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/Crypto.kt
 package app.gamenative
 
 import android.security.keystore.KeyGenParameterSpec

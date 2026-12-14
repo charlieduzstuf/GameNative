@@ -2,25 +2,61 @@ package app.gamenative.ui.screen.xserver
 
 import android.app.Activity
 import android.content.Context
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
 import android.view.View
 import android.widget.FrameLayout
+=======
+import android.content.res.Configuration
+import android.os.Build
+import android.text.format.DateUtils
+import android.view.MotionEvent
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.ComponentActivity
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.gamenative.Constants
@@ -61,6 +97,15 @@ import com.winlator.core.envvars.EnvVars
 import com.winlator.inputcontrols.ControlsProfile
 import com.winlator.inputcontrols.ExternalController
 import com.winlator.inputcontrols.InputControlsManager
+=======
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.ui.component.dialog.MessageDialog
+import com.OxGames.Pluvia.ui.theme.PluviaTheme
+import com.OxGames.Pluvia.utils.ContainerUtils
+import com.winlator.container.ContainerManager
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
 import com.winlator.inputcontrols.TouchMouse
 import com.winlator.renderer.GLRenderer
 import com.winlator.widget.FrameRating
@@ -68,6 +113,7 @@ import com.winlator.widget.InputControlsView
 import com.winlator.widget.TouchpadView
 import com.winlator.widget.XServerView
 import com.winlator.winhandler.WinHandler
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
 import com.winlator.winhandler.WinHandler.PreferredInputApi
 import com.winlator.xconnector.UnixSocketConfig
 import com.winlator.xenvironment.ImageFs
@@ -82,17 +128,22 @@ import com.winlator.xenvironment.components.SysVSharedMemoryComponent
 import com.winlator.xenvironment.components.VirGLRendererComponent
 import com.winlator.xenvironment.components.VortekRendererComponent
 import com.winlator.xenvironment.components.XServerComponent
+=======
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
 import com.winlator.xserver.Keyboard
 import com.winlator.xserver.Property
 import com.winlator.xserver.ScreenInfo
 import com.winlator.xserver.Window
 import com.winlator.xserver.WindowManager
 import com.winlator.xserver.XServer
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+=======
+import java.nio.file.Paths
+import kotlin.io.path.name
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
 import kotlinx.coroutines.launch
-import org.json.JSONException
-import org.json.JSONObject
 import timber.log.Timber
 import java.io.BufferedReader
 import java.io.File
@@ -106,29 +157,28 @@ import java.util.Arrays
 import kotlin.io.path.name
 import com.winlator.PrefManager as WinlatorPrefManager
 
-// TODO logs in composables are 'unstable' which can cause recomposition (performance issues)
-
 @Composable
-@OptIn(ExperimentalComposeUiApi::class)
 fun XServerScreen(
-    lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current,
     appId: Int,
     bootToContainer: Boolean,
     navigateBack: () -> Unit,
     onExit: () -> Unit,
     onWindowMapped: ((Window) -> Unit)? = null,
     onWindowUnmapped: ((Window) -> Unit)? = null,
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
     onGameLaunchError: ((String) -> Unit)? = null,
+=======
+    viewModel: XServerViewModel = hiltViewModel(),
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
 ) {
-    Timber.i("Starting up XServerScreen")
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
-    // PluviaApp.events.emit(AndroidEvent.SetAppBarVisibility(false))
-    PluviaApp.events.emit(AndroidEvent.SetSystemUIVisibility(false))
-    PluviaApp.events.emit(
-        AndroidEvent.SetAllowedOrientation(PrefManager.allowedOrientation),
-    )
+    var isExitDialogOpen by remember { mutableStateOf(false) }
+    val xServerState by viewModel.state.collectAsStateWithLifecycle()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
     // seems to be used to indicate when a custom wine is being installed (intent extra "generate_wineprefix")
     // val generateWinePrefix = false
     var firstTimeBoot = false
@@ -150,12 +200,29 @@ fun XServerScreen(
                     dxwrapperConfig = DXVKHelper.parseConfig(container.dxWrapperConfig),
                     screenSize = container.screenSize,
                 ),
+=======
+    // TODO switching between to on-screen keyboards breaks showing keyboard until the next time XServer screen is launched.
+    //      This is also be a problem between HW and On-Screen keyboards.
+    // imm.showSoftInput() doesn't work
+    // Compose LocalSoftwareKeyboardController doesn't work.
+    @Suppress("DEPRECATION")
+    val showKeyboard = {
+        // Old school way just like in Winlator, with extra Compose hackery.
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) {
+            (context as ComponentActivity).window.decorView.postDelayed(
+                {
+                    imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+                },
+                500L,
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
             )
         } else {
-            mutableStateOf(XServerState())
+            imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
         }
     }
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
     // val xServer by remember {
     //     val result = mutableStateOf(XServer(ScreenInfo(xServerState.value.screenSize)))
     //     Log.d("XServerScreen", "Remembering xServer as $result")
@@ -912,19 +979,46 @@ private fun setupXEnvironment(
         SysVSharedMemoryComponent(
             xServer,
             UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.SYSVSHM_SERVER_PATH),
+=======
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                XServerViewModel.XServerUiEvent.OnExit -> onExit()
+                XServerViewModel.XServerUiEvent.OnNavigateBack -> navigateBack()
+            }
+        }
+    }
+
+    MessageDialog(
+        visible = isExitDialogOpen,
+        onDismissRequest = { isExitDialogOpen = false },
+        onConfirmClick = {
+            scope.launch {
+                isExitDialogOpen = false
+                viewModel.exit()
+            }
+        },
+        onDismissClick = { isExitDialogOpen = false },
+        confirmBtnText = R.string.close,
+        dismissBtnText = R.string.cancel,
+        icon = Icons.AutoMirrored.Filled.ExitToApp,
+        title = R.string.dialog_title_exit_game,
+        message = context.getString(
+            R.string.dialog_message_exit_game,
+            xServerState.gameName.ifEmpty { context.getString(R.string.xserver_no_game_name) },
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
         ),
     )
-    environment.addComponent(XServerComponent(xServer, UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.XSERVER_PATH)))
-    environment.addComponent(NetworkInfoUpdateComponent())
-    environment.addComponent(SteamClientComponent())
 
-    // environment.addComponent(SteamClientComponent(UnixSocketConfig.createSocket(
-    //     rootPath,
-    //     Paths.get(ImageFs.WINEPREFIX, "drive_c", UnixSocketConfig.STEAM_PIPE_PATH).toString()
-    // )))
-    // environment.addComponent(SteamClientComponent(UnixSocketConfig.createSocket(SteamService.getAppDirPath(appId), "/steam_pipe")))
-    // environment.addComponent(SteamClientComponent(UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.STEAM_PIPE_PATH)))
+    BackHandler {
+        scope.launch {
+            if (drawerState.isClosed) {
+                drawerState.open()
+            } else {
+                drawerState.close()
+            }
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
     if (xServerState.value.audioDriver == "alsa") {
         envVars.put("ANDROID_ALSA_SERVER", imageFs.getRootDir().getPath() + UnixSocketConfig.ALSA_SERVER_PATH)
         envVars.put("ANDROID_ASERVER_USE_SHM", "true")
@@ -1512,61 +1606,178 @@ private fun restoreOriginalDllFiles(
                 }
                 return null
             }
+=======
+            Timber.i("Drawer state is now: ${drawerState.currentValue}")
+        }
+    }
+
+    // Verify
+    val touchHandler = remember {
+        { event: MotionEvent ->
+            viewModel.touchMouse?.onTouchEvent(event)
+            true
+        }
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = false,
+        drawerContent = {
+            XServerDrawer(
+                state = xServerState,
+                onKeyboard = {
+                    scope.launch {
+                        Timber.i("Show keyboard called")
+                        drawerState.close()
+                        showKeyboard()
+                    }
+                },
+                onExit = {
+                    scope.launch {
+                        Timber.i("Exit Dialog called")
+                        drawerState.close()
+                        isExitDialogOpen = true
+                    }
+                },
+                onDrawerClose = {
+                    scope.launch {
+                        Timber.i("Close drawer called")
+                        drawerState.close()
+                    }
+                },
+            )
+        },
+        content = {
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerHoverIcon(PointerIcon(0))
+                    .pointerInteropFilter(onTouchEvent = touchHandler),
+                factory = {
+                    Timber.i("Creating XServerView and XServer")
+
+                    viewModel.init(appId)
+
+                    XServerView(context, XServer(ScreenInfo(xServerState.screenSize))).apply {
+                        viewModel.xServerView = this
+
+                        renderer.isCursorVisible = false
+
+                        xServer.renderer = renderer
+                        xServer.winHandler = WinHandler(xServer, this)
+
+                        viewModel.touchMouse = TouchMouse(xServer)
+                        viewModel.keyboard = Keyboard(xServer)
+
+                        if (!bootToContainer) {
+                            renderer.setUnviewableWMClasses("explorer.exe")
+                            // TODO: make 'force fullscreen' be an option of the app being launched
+                            viewModel.appLaunchInfo?.let { renderer.forceFullscreenWMClass = Paths.get(it.executable).name }
+                        }
+
+                        xServer.windowManager.addOnWindowModificationListener(
+                            object : WindowManager.OnWindowModificationListener {
+                                override fun onUpdateWindowContent(window: Window) {
+                                    if (!xServerState.winStarted && window.isApplicationWindow()) {
+                                        renderer.setCursorVisible(true)
+                                        viewModel.winStarted(true)
+                                    }
+                                }
+
+                                override fun onModifyWindowProperty(window: Window, property: Property) {
+                                }
+
+                                override fun onMapWindow(window: Window) {
+                                    Timber.i(
+                                        "onMapWindow:" +
+                                            "\n\twindowName: ${window.name}" +
+                                            "\n\twindowClassName: ${window.className}" +
+                                            "\n\tprocessId: ${window.processId}" +
+                                            "\n\thasParent: ${window.parent != null}" +
+                                            "\n\tchildrenSize: ${window.children.size}",
+                                    )
+
+                                    viewModel.assignTaskAffinity(window, xServer.winHandler)
+
+                                    onWindowMapped?.invoke(window)
+                                }
+
+                                override fun onUnmapWindow(window: Window) {
+                                    Timber.i(
+                                        "onUnmapWindow:" +
+                                            "\n\twindowName: ${window.name}" +
+                                            "\n\twindowClassName: ${window.className}" +
+                                            "\n\tprocessId: ${window.processId}" +
+                                            "\n\thasParent: ${window.parent != null}" +
+                                            "\n\tchildrenSize: ${window.children.size}",
+                                    )
+
+                                    // changeFrameRatingVisibility(window, null)
+                                    onWindowUnmapped?.invoke(window)
+                                }
+                            },
+                        )
+
+                        if (viewModel.xEnvironment != null) {
+                            viewModel.xEnvironment = viewModel.shiftXEnvironmentToContext(xServer = xServer)
+                        } else {
+                            val containerManager = ContainerManager(context)
+                            val container = ContainerUtils.getContainer(context, appId)
+                            containerManager.activateContainer(container)
+
+                            viewModel.setBootConfig(container, containerManager, bootToContainer)
+                        }
+                    }
+                },
+                update = { },
+                onRelease = {
+                    Timber.w("AndroidView Release")
+                },
+            )
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
         },
     )
-
-    cloneOriginalDllFiles(imageFs, *dlls)
 }
-private fun extractWinComponentFiles(
-    context: Context,
-    firstTimeBoot: Boolean,
-    imageFs: ImageFs,
-    container: Container,
-    containerManager: ContainerManager,
-    // shortcut: Shortcut?,
-    onExtractFileListener: OnExtractFileListener?,
+
+@Composable
+private fun XServerDrawer(
+    state: XServerState,
+    onKeyboard: () -> Unit,
+    onExit: () -> Unit,
+    onDrawerClose: () -> Unit,
 ) {
-    val rootDir = imageFs.rootDir
-    val windowsDir = File(rootDir, ImageFs.WINEPREFIX + "/drive_c/windows")
-    val systemRegFile = File(rootDir, ImageFs.WINEPREFIX + "/system.reg")
+    ModalDrawerSheet {
+        // Header
+        Row(
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.surfaceDim)
+                .padding(all = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                modifier = Modifier.size(96.dp),
+                painter = painterResource(id = R.drawable.ic_logo_color),
+                contentDescription = null,
+            )
 
-    try {
-        val wincomponentsJSONObject = JSONObject(FileUtils.readString(context, "wincomponents/wincomponents.json"))
-        val dlls = mutableListOf<String>()
-        // val wincomponents = if (shortcut != null) shortcut.getExtra("wincomponents", container.winComponents) else container.winComponents
-        val wincomponents = container.winComponents
-
-        if (firstTimeBoot) {
-            for (wincomponent in KeyValueSet(wincomponents)) {
-                val dlnames = wincomponentsJSONObject.getJSONArray(wincomponent[0])
-                for (i in 0 until dlnames.length()) {
-                    val dlname = dlnames.getString(i)
-                    dlls.add(if (!dlname.endsWith(".exe")) "$dlname.dll" else dlname)
-                }
-            }
-
-            cloneOriginalDllFiles(imageFs, *dlls.toTypedArray())
-            dlls.clear()
-        }
-
-        val oldWinComponentsIter = KeyValueSet(container.getExtra("wincomponents", Container.FALLBACK_WINCOMPONENTS)).iterator()
-
-        for (wincomponent in KeyValueSet(wincomponents)) {
-            if (wincomponent[1].equals(oldWinComponentsIter.next()[1])) continue
-            val identifier = wincomponent[0]
-            val useNative = wincomponent[1].equals("1")
-
-            if (useNative) {
-                TarCompressorUtils.extract(
-                    TarCompressorUtils.Type.ZSTD, context.assets,
-                    "wincomponents/$identifier.tzst", windowsDir, onExtractFileListener,
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.app_name),
+                    fontSize = 32.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
-            } else {
-                val dlnames = wincomponentsJSONObject.getJSONArray(identifier)
-                for (i in 0 until dlnames.length()) {
-                    val dlname = dlnames.getString(i)
-                    dlls.add(if (!dlname.endsWith(".exe")) "$dlname.dll" else dlname)
+                if (state.gameName.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.friend_playing_game, state.gameName),
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.surfaceTint,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/xserver/XServerScreen.kt
             }
 
             WineUtils.setWinComponentRegistryKeys(systemRegFile, identifier, useNative)
@@ -1707,9 +1918,51 @@ private fun changeWineAudioDriver(audioDriver: String, container: Container, ima
                 registryEditor.setStringValue("Software\\Wine\\Drivers", "Audio", "alsa")
             } else if (audioDriver == "pulseaudio") {
                 registryEditor.setStringValue("Software\\Wine\\Drivers", "Audio", "pulse")
+=======
+                Text(
+                    text = DateUtils.formatDateTime(LocalContext.current, state.currentTime, DateUtils.FORMAT_SHOW_TIME),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.surfaceTint,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/xserver/XServerScreen.kt
             }
         }
-        container.putExtra("audioDriver", audioDriver)
-        container.saveData()
+        // Items
+        NavigationDrawerItem(
+            label = { Text(text = stringResource(R.string.xserver_drawer_show_keyboard)) },
+            icon = { Icon(imageVector = Icons.Default.Keyboard, contentDescription = null) },
+            selected = false,
+            onClick = onKeyboard,
+        )
+        NavigationDrawerItem(
+            label = { Text(text = stringResource(R.string.xserver_drawer_exit_game)) },
+            icon = { Icon(imageVector = Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null) },
+            selected = false,
+            onClick = onExit,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        NavigationDrawerItem(
+            label = { Text(text = stringResource(R.string.xserver_drawer_close_drawer)) },
+            icon = { Icon(imageVector = Icons.AutoMirrored.Filled.MenuOpen, contentDescription = null) },
+            selected = false,
+            onClick = onDrawerClose,
+        )
+    }
+}
+
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
+@Preview
+@Composable
+private fun Preview_XServerDrawer() {
+    PluviaTheme {
+        Surface {
+            XServerDrawer(
+                state = XServerState(gameName = "The Game"),
+                onKeyboard = {},
+                onExit = {},
+                onDrawerClose = {},
+            )
+        }
     }
 }

@@ -13,7 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/topbar/AccountButton.kt
 import app.gamenative.PluviaApp
 import app.gamenative.data.SteamFriend
 import app.gamenative.events.SteamEvent
@@ -22,6 +24,17 @@ import app.gamenative.ui.component.dialog.ProfileDialog
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.SteamIconImage
 import app.gamenative.utils.getAvatarURL
+=======
+import com.OxGames.Pluvia.PluviaApp
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.data.SteamFriend
+import com.OxGames.Pluvia.events.SteamEvent
+import com.OxGames.Pluvia.service.SteamService
+import com.OxGames.Pluvia.ui.component.ListItemImage
+import com.OxGames.Pluvia.ui.component.dialog.ProfileDialog
+import com.OxGames.Pluvia.ui.theme.PluviaTheme
+import com.OxGames.Pluvia.utils.SteamUtils
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/topbar/AccountButton.kt
 import `in`.dragonbra.javasteam.enums.EPersonaState
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -80,9 +93,15 @@ fun AccountButton(
     IconButton(
         onClick = { showDialog = true },
         content = {
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/topbar/AccountButton.kt
             SteamIconImage(
                 image = { persona?.avatarHash?.getAvatarURL() },
                 contentDescription = "Logged in account user profile",
+=======
+            ListItemImage(
+                image = { SteamUtils.getAvatarURL(persona?.avatarHash) },
+                contentDescription = stringResource(R.string.desc_account_button),
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/topbar/AccountButton.kt
             )
         },
     )
@@ -94,7 +113,7 @@ fun AccountButton(
 private fun Preview_AccountButton() {
     PluviaTheme {
         CenterAlignedTopAppBar(
-            title = { Text("Top App Bar") },
+            title = { Text(text = "Top App Bar") },
             actions = {
                 AccountButton(
                     onSettings = {},

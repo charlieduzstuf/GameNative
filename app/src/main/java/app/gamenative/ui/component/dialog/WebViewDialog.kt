@@ -22,12 +22,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/WebViewDialog.kt
 import app.gamenative.ui.theme.PluviaTheme
+=======
+import com.OxGames.Pluvia.Constants
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.ui.theme.PluviaTheme
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/WebViewDialog.kt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,7 +45,16 @@ fun WebViewDialog(
     onDismissRequest: () -> Unit,
 ) {
     if (isVisible) {
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/WebViewDialog.kt
         var topBarTitle by rememberSaveable { mutableStateOf("GameNative Web View") }
+=======
+        val context = LocalContext.current
+
+        var topBarTitle by rememberSaveable {
+            val string = context.getString(R.string.title_web_view)
+            mutableStateOf(string)
+        }
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/WebViewDialog.kt
         val startingUrl by rememberSaveable(url) { mutableStateOf(url) }
         var webView: WebView? = remember { null } // WebView class.
         val webViewState = rememberSaveable { Bundle() } // WebView state for lifecycle events.
@@ -72,7 +89,12 @@ fun WebViewDialog(
                                         webViewState.clear() // Clear the state when we're done.
                                         onDismissRequest()
                                     },
-                                    content = { Icon(imageVector = Icons.Default.Close, null) },
+                                    content = {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = stringResource(R.string.desc_close_dialog),
+                                        )
+                                    },
                                 )
                             },
                         )
@@ -122,7 +144,11 @@ private fun Preview_WebView() {
     PluviaTheme {
         WebViewDialog(
             isVisible = true,
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/WebViewDialog.kt
             url = "https://github.com/utkarshdalal/GameNative",
+=======
+            url = Constants.Misc.GITHUB_LINK,
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/WebViewDialog.kt
             onDismissRequest = {
                 println("WE CAN GO BACK!")
             },

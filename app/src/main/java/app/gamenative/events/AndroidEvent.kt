@@ -1,3 +1,4 @@
+<<<<<<< HEAD:app/src/main/java/app/gamenative/events/AndroidEvent.kt
 package app.gamenative.events
 
 import app.gamenative.ui.enums.Orientation

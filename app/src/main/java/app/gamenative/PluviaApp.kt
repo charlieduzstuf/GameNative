@@ -3,6 +3,8 @@ package app.gamenative
 import android.os.StrictMode
 import androidx.navigation.NavController
 import app.gamenative.events.EventDispatcher
+import app.gamenative.ReleaseTree
+import app.gamenative.CrashHandler
 import com.google.android.play.core.splitcompat.SplitCompatApplication
 import com.winlator.inputcontrols.InputControlsManager
 import com.winlator.widget.InputControlsView
@@ -24,12 +26,19 @@ class PluviaApp : SplitCompatApplication() {
     override fun onCreate() {
         super.onCreate()
 
-        // Allows to find resource streams not closed within GameNative and JavaSteam
+// Allows to find resource streams not closed within GameNative and JavaSteam
         if (BuildConfig.DEBUG) {
             StrictMode.setVmPolicy(
                 StrictMode.VmPolicy.Builder()
-                    .detectLeakedClosableObjects()
-                    .penaltyLog()
+                    .detectLeakedClosableObjects() // Detect when Closeable objects are not properly closed
+                    .penaltyLog() // Log violations to logcat
+                    .build(),
+            )
+
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder()
+                    .detectAll() // Detect all violations (disk reads/writes, network operations, etc.)
+                    .penaltyLog() // Log violations to logcat
                     .build(),
             )
 
@@ -55,8 +64,6 @@ class PluviaApp : SplitCompatApplication() {
     companion object {
         internal val events: EventDispatcher = EventDispatcher()
         internal var onDestinationChangedListener: NavChangedListener? = null
-
-        // TODO: find a way to make this saveable, this is terrible
         internal var xEnvironment: XEnvironment? = null
         internal var xServerView: XServerView? = null
         var inputControlsView: InputControlsView? = null

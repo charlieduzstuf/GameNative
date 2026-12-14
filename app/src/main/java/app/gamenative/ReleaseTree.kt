@@ -1,5 +1,4 @@
-package app.gamenative
-
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ReleaseTree.ktpackage app.gamenative
 import android.util.Log
 import timber.log.Timber
 
@@ -20,7 +19,7 @@ class ReleaseTree : Timber.Tree() {
             Log.INFO -> 'I'
             Log.WARN -> 'W'
             Log.ERROR -> 'E'
-            Log.ASSERT -> "A"
+            Log.ASSERT -> 'A'
             else -> 'V' // Treat anything else as Verbose
         }
 

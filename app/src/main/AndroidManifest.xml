@@ -15,8 +15,16 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_LOGS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!--
+        - android:requestLegacyExternalStorage="true" allows us to access the devices user storage with API 28.
+        - android:usesCleartextTraffic="true" allows us to talk to HTTP only CDNs from Steam.
+        - android:windowSoftInputMode must always be in the activity block. This solves IME resizing issues.
+    -->
 
     <application
         android:name=".PluviaApp"
@@ -26,6 +34,8 @@
         android:icon="${icon}"
         android:isGame="true"
         android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="${roundIcon}"
         android:supportsRtl="true"
         android:largeHeap="true"
         android:theme="@style/Theme.Pluvia">
@@ -41,7 +51,6 @@
             android:theme="@style/Theme.Pluvia">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>

@@ -3,10 +3,14 @@ package app.gamenative.service
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkRequest
 import android.net.NetworkCapabilities
+=======
+import android.os.Environment
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
 import android.os.IBinder
 import androidx.room.withTransaction
 import app.gamenative.BuildConfig
@@ -105,7 +109,6 @@ import `in`.dragonbra.javasteam.util.NetHelpers
 import `in`.dragonbra.javasteam.util.log.LogListener
 import `in`.dragonbra.javasteam.util.log.LogManager
 import java.io.Closeable
-import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.util.Collections
@@ -113,6 +116,8 @@ import java.util.EnumSet
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.pathString
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -218,6 +223,7 @@ class SteamService : Service(), IChallengeUrlChanged {
     // The current shared family group the logged in user is joined to.
     private var familyGroupMembers: ArrayList<Int> = arrayListOf()
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
     private val appTokens: ConcurrentHashMap<Int, Long> = ConcurrentHashMap()
 
     // Connectivity management for Wi-Fi-only downloads
@@ -227,6 +233,19 @@ class SteamService : Service(), IChallengeUrlChanged {
 
     companion object {
         const val MAX_PICS_BUFFER = 256
+=======
+    companion object {
+        /* Main File Location */
+        private val baseDir by lazy { Environment.getExternalStorageDirectory().absolutePath }
+        private val pluviaPath by lazy { Paths.get(baseDir, "Pluvia") } // Yes, this is hardcoded for now.
+        val steamPath by lazy { pluviaPath.resolve("Steam") }
+        private val depotManifestsPath by lazy { steamPath.resolve("depot_manifests.zip") }
+        private val defaultAppInstallPath by lazy { steamPath.resolve("steamapps/common") }
+        private val defaultAppStagingPath by lazy { steamPath.resolve("steamapps/staging") }
+        private val serverListPath by lazy { instance!!.cacheDir.toPath().resolve("server_list.bin") }
+
+        private val PICS_CHANGE_CHECK_DELAY = 60.seconds
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
 
         const val MAX_RETRY_ATTEMPTS = 20
 
@@ -260,6 +279,8 @@ class SteamService : Service(), IChallengeUrlChanged {
 
         private var syncInProgress: Boolean = false
 
+        private val appCache = ConcurrentHashMap<Int, Pair<String, Boolean>>()
+
         var isStopping: Boolean = false
             private set
         var isConnected: Boolean = false
@@ -273,6 +294,7 @@ class SteamService : Service(), IChallengeUrlChanged {
         var isWaitingForQRAuth: Boolean = false
             private set
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
         private val serverListPath: String
             get() = Paths.get(instance!!.cacheDir.path, "server_list.bin").pathString
 
@@ -322,6 +344,8 @@ class SteamService : Service(), IChallengeUrlChanged {
                 }
             }
 
+=======
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
         val userSteamId: SteamID?
             get() = instance?.steamClient?.steamID
 
@@ -371,12 +395,40 @@ class SteamService : Service(), IChallengeUrlChanged {
             val markerFile = File(dir, DOWNLOAD_COMPLETE_MARKER)
             val appDownloadInfo = getAppDownloadInfo(appId)
             val isNotDownloading = appDownloadInfo == null || appDownloadInfo.getProgress() >= 1f
-            val appDirPath = Paths.get(getAppDirPath(appId))
-            val pathExists = Files.exists(appDirPath)
 
-            // logD("isDownloading: $isNotDownloading && pathExists: $pathExists && appDirPath: $appDirPath")
+            if (!isNotDownloading) {
+                return false
+            }
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
             return isNotDownloading && pathExists && markerFile.exists()
+=======
+            appCache[appId]?.let { cacheEntry ->
+                if (cacheEntry.second) {
+                    return true
+                }
+
+                val isNowInstalled = runBlocking(Dispatchers.IO) {
+                    Files.exists(Paths.get(cacheEntry.first))
+                }
+
+                if (isNowInstalled) {
+                    appCache[appId] = Pair(cacheEntry.first, true)
+                }
+
+                return isNowInstalled
+            }
+
+            val path = getAppDirPath(appId)
+
+            val isInstalled = runBlocking(Dispatchers.IO) {
+                Files.exists(Paths.get(path))
+            }
+
+            appCache[appId] = Pair(path, isInstalled)
+
+            return isInstalled
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
         }
 
         fun getAppDlc(appId: Int): Map<Int, DepotInfo> {
@@ -388,7 +440,11 @@ class SteamService : Service(), IChallengeUrlChanged {
         fun getOwnedAppDlc(appId: Int): Map<Int, DepotInfo> = getAppDlc(appId).filter {
             getPkgInfoOf(it.value.dlcAppId)?.let { pkg ->
                 instance?.steamClient?.let { steamClient ->
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
                     pkg.ownerAccountId.contains(steamClient.steamID?.accountID?.toInt())
+=======
+                    pkg.ownerAccountId.contains(steamClient.steamID!!.accountID.toInt())
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
                 }
             } == true
         }
@@ -452,6 +508,7 @@ class SteamService : Service(), IChallengeUrlChanged {
                         flags.contains(EDepotFileFlag.CustomExecutable)
             }
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
             // SteamKit-C# protobuf port – flags is UInt / Int / Long
             is Int  -> (flags and 0x20) != 0 || (flags and 0x80) != 0
             is Long -> ((flags and 0x20L) != 0L) || ((flags and 0x80L) != 0L)
@@ -624,16 +681,34 @@ class SteamService : Service(), IChallengeUrlChanged {
             if (marker.exists()) marker.delete()
             with(instance!!) {
                 scope.launch {
+=======
+            return defaultAppInstallPath.resolve(appName).pathString
+        }
+
+        @OptIn(ExperimentalPathApi::class)
+        suspend fun deleteApp(appId: Int, isUninstalling: (Boolean) -> Unit) {
+            withContext(Dispatchers.Main) {
+                isUninstalling(true)
+            }
+
+            withContext(Dispatchers.IO) {
+                with(instance!!) {
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
                     db.withTransaction {
                         changeNumbersDao.deleteByAppId(appId)
                         fileChangeListsDao.deleteByAppId(appId)
                     }
                 }
+
+                appCache.remove(appId)
+
+                val appDirPath = getAppDirPath(appId)
+                Paths.get(appDirPath).deleteRecursively()
             }
 
-            val appDirPath = getAppDirPath(appId)
-
-            return File(appDirPath).deleteRecursively()
+            withContext(Dispatchers.Main) {
+                isUninstalling(false)
+            }
         }
 
         fun downloadApp(appId: Int): DownloadInfo? {
@@ -731,6 +806,7 @@ class SteamService : Service(), IChallengeUrlChanged {
             Timber.d("depotIds is empty? " + depotIds.isEmpty())
             if (depotIds.isEmpty()) return null
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
             val steamApps = instance!!.steamClient!!.getHandler(SteamApps::class.java)!!
             val entitledDepotIds = runBlocking {
                 depotIds.map { depotId ->
@@ -740,6 +816,36 @@ class SteamService : Service(), IChallengeUrlChanged {
                                 steamApps.getDepotDecryptionKey(depotId, appId)
                                     .await()
                                     .result
+=======
+            Timber.i("Found ${depotIds.size} depot(s) to download: $depotIds")
+
+            val needsImageFsDownload = !ImageFs.find(instance!!).rootDir.exists() &&
+                !FileUtils.assetExists(instance!!.assets, "imagefs.txz")
+            val indexOffset = if (needsImageFsDownload) 1 else 0
+
+            val downloadInfo = DownloadInfo(depotIds.size + indexOffset).also { downloadInfo ->
+                downloadInfo.setDownloadJob(
+                    CoroutineScope(Dispatchers.IO).launch {
+                        // TODO: change downloads to be one item/depot per job and connect them to the game requesting to download them
+                        try {
+                            downloadImageFs(
+                                onDownloadProgress = { downloadInfo.setProgress(it, 0) },
+                                parentScope = this,
+                            ).await()
+
+                            depotIds.forEachIndexed { jobIndex, depotId ->
+                                // TODO: download shared install depots to a common location
+                                ContentDownloader(instance!!.steamClient!!).downloadApp(
+                                    appId = appId,
+                                    depotId = depotId,
+                                    installPath = defaultAppInstallPath.pathString,
+                                    stagingPath = defaultAppStagingPath.pathString,
+                                    branch = branch,
+                                    // maxDownloads = 1,
+                                    onDownloadProgress = { downloadInfo.setProgress(it, jobIndex + indexOffset) },
+                                    parentScope = coroutineContext.job as CoroutineScope,
+                                ).await()
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
                             }
                         } catch (e: Exception) {
                             // No reply at all → assume key not required (HL-2 edge-case)
@@ -1498,7 +1604,7 @@ class SteamService : Service(), IChallengeUrlChanged {
         // Notification intents
         when (intent?.action) {
             NotificationHelper.ACTION_EXIT -> {
-                Timber.d("Exiting app via notification intent")
+                Timber.i("Exiting app via notification intent")
 
                 val event = AndroidEvent.EndProcess
                 PluviaApp.events.emit(event)
@@ -1513,9 +1619,14 @@ class SteamService : Service(), IChallengeUrlChanged {
             val configuration = SteamConfiguration.create {
                 it.withProtocolTypes(PROTOCOL_TYPES)
                 it.withCellID(PrefManager.cellId)
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/SteamService.kt
                 it.withServerListProvider(FileServerListProvider(File(serverListPath)))
                 it.withManifestProvider(ThreadSafeManifestProvider(File(depotManifestsPath).toPath()))
                 it.withConnectionTimeout(60000L)
+=======
+                it.withServerListProvider(FileServerListProvider(serverListPath))
+                it.withManifestProvider(FileManifestProvider(depotManifestsPath))
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/SteamService.kt
             }
 
             // create our steam client instance
@@ -1600,6 +1711,7 @@ class SteamService : Service(), IChallengeUrlChanged {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // TODO this gets called to fast (and too many times) when there is no WIFI connection?
     private fun connectToSteam() {
         CoroutineScope(Dispatchers.Default).launch {
             // this call errors out if run on the main thread

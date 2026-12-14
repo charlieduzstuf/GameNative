@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/components/LibrarySearchBar.kt
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,19 @@ import app.gamenative.data.LibraryItem
 import app.gamenative.ui.data.LibraryState
 import app.gamenative.ui.internal.fakeAppInfo
 import app.gamenative.ui.theme.PluviaTheme
+=======
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.data.LibraryItem
+import com.OxGames.Pluvia.ui.component.data.fakeAppInfo
+import com.OxGames.Pluvia.ui.component.topbar.AccountButton
+import com.OxGames.Pluvia.ui.screen.library.LibraryState
+import com.OxGames.Pluvia.ui.theme.PluviaTheme
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/components/LibrarySearchBar.kt
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -77,6 +91,7 @@ internal fun LibrarySearchBar(
             value = state.searchQuery,
             onValueChange = onSearchText,
             modifier = Modifier
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/components/LibrarySearchBar.kt
                 .fillMaxWidth()
                 .height(56.dp)
                 .clip(RoundedCornerShape(16.dp)),
@@ -84,6 +99,51 @@ internal fun LibrarySearchBar(
                 Text(
                     text = "Search your games...",
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+=======
+                .semantics { traversalIndex = 0f },
+            expanded = state.isSearching,
+            onExpandedChange = onIsSearching,
+            inputField = {
+                SearchBarDefaults.InputField(
+                    query = state.searchQuery,
+                    onSearch = { keyboardController?.hide() },
+                    expanded = state.isSearching,
+                    onExpandedChange = onIsSearching,
+                    placeholder = { Text(text = stringResource(R.string.search_text_placeholder)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = stringResource(R.string.search_text_placeholder),
+                        )
+                    },
+                    trailingIcon = {
+                        Crossfade(state.isSearching) { cfState ->
+                            if (cfState) {
+                                IconButton(
+                                    onClick = {
+                                        if (state.searchQuery.isEmpty()) {
+                                            onIsSearching(false)
+                                        } else {
+                                            onSearchText("")
+                                        }
+                                    },
+                                    content = {
+                                        Icon(
+                                            imageVector = Icons.Default.Clear,
+                                            contentDescription = stringResource(R.string.desc_library_search_clear),
+                                        )
+                                    },
+                                )
+                            } else {
+                                AccountButton(
+                                    onSettings = onSettings,
+                                    onLogout = onLogout,
+                                )
+                            }
+                        }
+                    },
+                    onQueryChange = onSearchText,
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/components/LibrarySearchBar.kt
                 )
             },
             leadingIcon = {

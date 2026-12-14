@@ -16,7 +16,10 @@ class NotificationHelper(private val context: Context) {
 
     companion object {
         private const val CHANNEL_ID = "pluvia_foreground_service"
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/NotificationHelper.kt
         private const val CHANNEL_NAME = "GameNative Foreground Service"
+=======
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/NotificationHelper.kt
         private const val NOTIFICATION_ID = 1
 
         const val ACTION_EXIT = "com.oxgames.pluvia.EXIT"
@@ -32,10 +35,14 @@ class NotificationHelper(private val context: Context) {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            context.getString(R.string.desc_fg_notification_title),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
+<<<<<<< HEAD:app/src/main/java/app/gamenative/service/NotificationHelper.kt
             description = "Allows to display GameNative foreground notifications"
+=======
+            description = context.getString(R.string.desc_fg_notification)
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/service/NotificationHelper.kt
             setShowBadge(false)
         }
 
@@ -86,7 +93,7 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(false)
             .setOngoing(true)
             .setContentIntent(pendingIntent)
-            .addAction(0, "Exit", stopPendingIntent) // 0 = no icon
+            .addAction(0, context.getString(R.string.exit), stopPendingIntent) // 0 = no icon
             .build()
     }
 }

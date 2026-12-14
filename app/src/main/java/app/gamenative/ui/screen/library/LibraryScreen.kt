@@ -1,17 +1,41 @@
 package app.gamenative.ui.screen.library
 
+import android.Manifest
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/LibraryScreen.kt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
+=======
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/LibraryScreen.kt
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/LibraryScreen.kt
+=======
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/LibraryScreen.kt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
@@ -22,15 +46,21 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/LibraryScreen.kt
 import app.gamenative.PrefManager
 import app.gamenative.data.LibraryItem
 import app.gamenative.service.SteamService
@@ -45,6 +75,24 @@ import app.gamenative.ui.screen.library.components.LibraryDetailPane
 import app.gamenative.ui.screen.library.components.LibraryListPane
 import app.gamenative.ui.theme.PluviaTheme
 import java.util.EnumSet
+=======
+import com.OxGames.Pluvia.PrefManager
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.data.LibraryItem
+import com.OxGames.Pluvia.enums.AppFilter
+import com.OxGames.Pluvia.service.SteamService
+import com.OxGames.Pluvia.ui.component.data.fakeAppInfo
+import com.OxGames.Pluvia.ui.screen.library.components.LibraryDetailPane
+import com.OxGames.Pluvia.ui.screen.library.components.LibraryListPane
+import com.OxGames.Pluvia.ui.theme.PluviaTheme
+import com.OxGames.Pluvia.utils.ContainerUtils
+import com.OxGames.Pluvia.utils.FileUtils
+import java.nio.file.Paths
+import kotlin.io.path.exists
+import kotlin.io.path.pathString
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/LibraryScreen.kt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,9 +104,103 @@ fun HomeLibraryScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val snackBarHost = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    /**
+     * Games Migration, to be removed in a future update.
+     */
+    val oldGamesDirectory by remember {
+        val path = Paths.get(context.dataDir.path, "Steam")
+        mutableStateOf(path)
+    }
+    var showMoveDialog by remember { mutableStateOf(false) }
+    var current by remember { mutableStateOf("") }
+    var total by remember { mutableIntStateOf(0) }
+    var moved by remember { mutableIntStateOf(0) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+        onResult = { permissions ->
+            val writePermissionGranted = permissions[Manifest.permission.WRITE_EXTERNAL_STORAGE] ?: false
+            val readPermissionGranted = permissions[Manifest.permission.READ_EXTERNAL_STORAGE] ?: false
+            if (!writePermissionGranted && !readPermissionGranted) {
+                scope.launch {
+                    val result = snackBarHost.showSnackbar(
+                        message = context.getString(R.string.snack_permissions_needed),
+                        actionLabel = context.getString(R.string.settings),
+                    )
+
+                    when (result) {
+                        SnackbarResult.Dismissed -> Unit
+                        SnackbarResult.ActionPerformed -> {
+                            FileUtils.openAppSettings(context)
+                        }
+                    }
+                }
+                return@rememberLauncherForActivityResult
+            }
+
+            scope.launch {
+                showMoveDialog = true
+                FileUtils.moveGamesFromOldPath(
+                    oldGamesDirectory.pathString,
+                    SteamService.steamPath.pathString,
+                    onProgressUpdate = { currentFile, movedFiles, totalFiles ->
+                        current = currentFile
+                        moved = movedFiles
+                        total = totalFiles
+                    },
+                    onComplete = {
+                        scope.launch {
+                            ContainerUtils.migrateDefaultDrives(context)
+                            showMoveDialog = false
+                        }
+                    },
+                )
+            }
+        },
+    )
+
+    if (showMoveDialog) {
+        GameMigrationDialog(
+            currentFile = current,
+            movedFiles = moved,
+            totalFiles = total,
+        )
+    }
+    LaunchedEffect(Unit) {
+        val directoryExists = oldGamesDirectory.exists()
+
+        if (directoryExists) {
+            val result = snackBarHost.showSnackbar(
+                message = "Games directory has moved, move existing games?",
+                actionLabel = "Move",
+                withDismissAction = true,
+            )
+
+            when (result) {
+                SnackbarResult.Dismissed -> snackBarHost.showSnackbar(
+                    message = "Games in old directory won't be playable until moved.",
+                    duration = SnackbarDuration.Long,
+                )
+
+                SnackbarResult.ActionPerformed -> {
+                    permissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.READ_EXTERNAL_STORAGE,
+                            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                        ),
+                    )
+                }
+            }
+        }
+    }
 
     LibraryScreenContent(
         state = state,
+        snackBarHost = snackBarHost,
         listState = viewModel.listState,
         sheetState = sheetState,
         onFilterChanged = viewModel::onFilterChanged,
@@ -76,6 +218,7 @@ fun HomeLibraryScreen(
 @Composable
 private fun LibraryScreenContent(
     state: LibraryState,
+    snackBarHost: SnackbarHostState,
     listState: LazyListState,
     sheetState: SheetState,
     onFilterChanged: (AppFilter) -> Unit,
@@ -87,6 +230,7 @@ private fun LibraryScreenContent(
     onSettings: () -> Unit,
     onLogout: () -> Unit,
 ) {
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/screen/library/LibraryScreen.kt
     var selectedAppId by remember { mutableStateOf<Int?>(null) }
 
     BackHandler(selectedAppId != null) { selectedAppId = null }
@@ -121,11 +265,133 @@ private fun LibraryScreenContent(
             )
         }
     }
+=======
+    val navigator = rememberListDetailPaneScaffoldNavigator<Int>()
+    val scope = rememberCoroutineScope()
+
+    // Pretty much the same as 'NavigableListDetailPaneScaffold'
+    BackHandler(navigator.canNavigateBack(BackNavigationBehavior.PopUntilContentChange)) {
+        scope.launch {
+            navigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
+        }
+    }
+
+    ListDetailPaneScaffold(
+        modifier = Modifier.displayCutoutPadding(),
+        directive = navigator.scaffoldDirective,
+        value = navigator.scaffoldValue,
+        listPane = {
+            AnimatedPane {
+                LibraryListPane(
+                    state = state,
+                    snackBarHost = snackBarHost,
+                    listState = listState,
+                    sheetState = sheetState,
+                    onFilterChanged = onFilterChanged,
+                    onModalBottomSheet = onModalBottomSheet,
+                    onIsSearching = onIsSearching,
+                    onSearchQuery = onSearchQuery,
+                    onSettings = onSettings,
+                    onLogout = onLogout,
+                    onNavigate = { item ->
+                        scope.launch {
+                            navigator.navigateTo(
+                                pane = ListDetailPaneScaffoldRole.Detail,
+                                contentKey = item,
+                            )
+                        }
+                    },
+                )
+            }
+        },
+        detailPane = {
+            val appId = (navigator.currentDestination?.contentKey ?: SteamService.INVALID_APP_ID)
+            AnimatedPane {
+                LibraryDetailPane(
+                    appId = appId,
+                    onBack = {
+                        // We're still in Adaptive navigation.
+                        scope.launch {
+                            navigator.navigateBack()
+                        }
+                    },
+                    onClickPlay = { onClickPlay(appId, it) },
+                )
+            }
+        },
+    )
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/screen/library/LibraryScreen.kt
+}
+
+@Composable
+private fun GameMigrationDialog(
+    currentFile: String,
+    movedFiles: Int,
+    totalFiles: Int,
+) {
+    AlertDialog(
+        onDismissRequest = {
+            // We don't allow dismissal during move.
+        },
+        icon = { Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null) },
+        title = { Text(text = "Moving Files") },
+        text = {
+            val currentProgress by remember(movedFiles, totalFiles) {
+                mutableFloatStateOf(movedFiles.plus(1).toFloat() / totalFiles)
+            }
+            Column(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "File ${movedFiles + 1} of $totalFiles",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = currentFile,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    progress = { currentProgress },
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "${(currentProgress * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        },
+        confirmButton = {},
+    )
 }
 
 /***********
  * PREVIEW *
  ***********/
+
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
+@Composable
+private fun Preview_GameMigrationDialog() {
+    PluviaTheme {
+        GameMigrationDialog(
+            currentFile = "Pluvia.txt",
+            movedFiles = 75,
+            totalFiles = 100,
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
@@ -161,6 +427,7 @@ private fun Preview_LibraryScreenContent() {
         LibraryScreenContent(
             listState = rememberLazyListState(),
             state = state,
+            snackBarHost = SnackbarHostState(),
             sheetState = sheetState,
             onIsSearching = {},
             onSearchQuery = {},

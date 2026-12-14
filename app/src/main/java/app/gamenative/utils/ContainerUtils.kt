@@ -11,12 +11,15 @@ import com.winlator.core.WineRegistryEditor
 import com.winlator.core.WineThemeManager
 import java.io.File
 import kotlin.Boolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
 import com.winlator.winhandler.WinHandler.PreferredInputApi
 
 object ContainerUtils {
+
     data class GpuInfo(
         val deviceId: Int,
         val vendorId: Int,
@@ -36,6 +39,20 @@ object ContainerUtils {
                 ),
             )
         }.toMap()
+    }
+
+    suspend fun migrateDefaultDrives(context: Context) = withContext(Dispatchers.IO) {
+        ContainerManager(context).containers.forEach { container ->
+            container.drives = "" // Clear it out
+
+            val defaultDrives = PrefManager.drives
+            val appDirPath = SteamService.getAppDirPath(container.id)
+            val drive = Container.getNextAvailableDriveLetter(defaultDrives)
+
+            container.drives = "$defaultDrives$drive:$appDirPath"
+
+            container.saveData()
+        }
     }
 
     fun getDefaultContainerData(): ContainerData {
@@ -59,6 +76,7 @@ object ContainerUtils {
             box64Version = PrefManager.box64Version,
             box86Preset = PrefManager.box86Preset,
             box64Preset = PrefManager.box64Preset,
+            launchParams = PrefManager.launchParams,
 
             csmt = PrefManager.csmt,
             videoPciDeviceID = PrefManager.videoPciDeviceID,
@@ -90,6 +108,7 @@ object ContainerUtils {
         PrefManager.box64Version = containerData.box64Version
         PrefManager.box86Preset = containerData.box86Preset
         PrefManager.box64Preset = containerData.box64Preset
+        PrefManager.launchParams = containerData.launchParams
 
         PrefManager.csmt = containerData.csmt
         PrefManager.videoPciDeviceID = containerData.videoPciDeviceID
@@ -155,17 +174,22 @@ object ContainerUtils {
             cpuList = container.cpuList,
             cpuListWoW64 = container.cpuListWoW64,
             wow64Mode = container.isWoW64Mode,
-            startupSelection = container.startupSelection.toByte(),
+            startupSelection = container.startupSelection,
             box86Version = container.box86Version,
             box64Version = container.box64Version,
             box86Preset = container.box86Preset,
             box64Preset = container.box64Preset,
             desktopTheme = container.desktopTheme,
+<<<<<<< HEAD:app/src/main/java/app/gamenative/utils/ContainerUtils.kt
             sdlControllerAPI = container.isSdlControllerAPI,
             enableXInput = enableX,
             enableDInput = enableD,
             dinputMapperType = mapperType,
             disableMouseInput = disableMouse,
+=======
+            launchParams = container.launchParams,
+
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/utils/ContainerUtils.kt
             csmt = csmt,
             videoPciDeviceID = videoPciDeviceID,
             offScreenRenderingMode = offScreenRenderingMode,
@@ -229,8 +253,12 @@ object ContainerUtils {
         container.box64Preset = containerData.box64Preset
         container.isSdlControllerAPI = containerData.sdlControllerAPI
         container.desktopTheme = containerData.desktopTheme
+<<<<<<< HEAD:app/src/main/java/app/gamenative/utils/ContainerUtils.kt
         container.graphicsDriverVersion = containerData.graphicsDriverVersion
         container.setDisableMouseInput(containerData.disableMouseInput)
+=======
+        container.launchParams = containerData.launchParams
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/utils/ContainerUtils.kt
         container.saveData()
 
         // Apply controller settings to container
@@ -281,7 +309,7 @@ object ContainerUtils {
             val appDirPath = SteamService.getAppDirPath(appId)
             val drive: Char = Container.getNextAvailableDriveLetter(defaultDrives)
             val drives = "$defaultDrives$drive:$appDirPath"
-            Timber.d("Prepared container drives: $drives")
+            Timber.i("Prepared container drives: $drives")
 
             val data = JSONObject()
             data.put("name", "container_$containerId")
@@ -308,6 +336,7 @@ object ContainerUtils {
                 box86Preset = PrefManager.box86Preset,
                 box64Preset = PrefManager.box64Preset,
                 desktopTheme = WineThemeManager.DEFAULT_DESKTOP_THEME,
+                launchParams = PrefManager.launchParams,
 
                 csmt = PrefManager.csmt,
                 videoPciDeviceID = PrefManager.videoPciDeviceID,
@@ -323,6 +352,7 @@ object ContainerUtils {
         }
     }
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/utils/ContainerUtils.kt
     /**
      * Deletes the container associated with the given appId, if it exists.
      */
@@ -336,6 +366,17 @@ object ContainerUtils {
             ) {
                 Timber.i("Deleted container for appId=$appId (containerId=$containerId)")
             }
+=======
+    fun removeContainer(context: Context, appId: Int, onFinished: () -> Unit) {
+        val containerId = getContainerId(appId)
+
+        val containerManager = ContainerManager(context)
+        return if (containerManager.hasContainer(containerId)) {
+            val container = containerManager.getContainerById(containerId)
+            containerManager.removeContainerAsync(container) { onFinished() }
+        } else {
+            throw Exception("Container does not exist for game $appId")
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/utils/ContainerUtils.kt
         }
     }
 }

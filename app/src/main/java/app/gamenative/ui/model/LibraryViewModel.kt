@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
 package app.gamenative.ui.model
+========
+package com.OxGames.Pluvia.ui.screen.library
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/library/LibraryViewModel.kt
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.getValue
@@ -6,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
 import app.gamenative.PrefManager
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.SteamApp
@@ -14,13 +19,21 @@ import app.gamenative.service.DownloadService
 import app.gamenative.service.SteamService
 import app.gamenative.ui.data.LibraryState
 import app.gamenative.ui.enums.AppFilter
+========
+import com.OxGames.Pluvia.PrefManager
+import com.OxGames.Pluvia.data.LibraryItem
+import com.OxGames.Pluvia.data.SteamApp
+import com.OxGames.Pluvia.db.dao.SteamAppDao
+import com.OxGames.Pluvia.enums.AppFilter
+import com.OxGames.Pluvia.service.SteamService
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/library/LibraryViewModel.kt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.EnumSet
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -32,7 +45,7 @@ class LibraryViewModel @Inject constructor(
     private val steamAppDao: SteamAppDao,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(LibraryState())
+    private val _state: MutableStateFlow<LibraryState> = MutableStateFlow(LibraryState())
     val state: StateFlow<LibraryState> = _state.asStateFlow()
 
     // Keep the library scroll state. This will last longer as the VM will stay alive.
@@ -46,10 +59,10 @@ class LibraryViewModel @Inject constructor(
     private var appList: List<SteamApp> = emptyList()
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            steamAppDao.getAllOwnedApps(
-                // ownerIds = SteamService.familyMembers.ifEmpty { listOf(SteamService.userSteamId!!.accountID.toInt()) },
-            ).collect { apps ->
+        Timber.d("Initializing")
+
+        viewModelScope.launch {
+            steamAppDao.getAllOwnedApps().distinctUntilChanged().collect { apps ->
                 Timber.tag("LibraryViewModel").d("Collecting ${apps.size} apps")
 
                 if (appList.size != apps.size) {
@@ -62,13 +75,18 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        Timber.d("onCleared")
+    }
+
     fun onModalBottomSheet(value: Boolean) {
         _state.update { it.copy(modalBottomSheet = value) }
     }
 
     fun onIsSearching(value: Boolean) {
         _state.update { it.copy(isSearching = value) }
-        if (!value) {
+        if (!value && _state.value.searchQuery.isNotEmpty()) {
             onSearchQuery("")
         }
     }
@@ -81,7 +99,7 @@ class LibraryViewModel @Inject constructor(
     // TODO: include other sort types
     fun onFilterChanged(value: AppFilter) {
         _state.update { currentState ->
-            val updatedFilter = EnumSet.copyOf(currentState.appInfoSortType)
+            val updatedFilter = currentState.appInfoSortType.clone() as EnumSet<AppFilter>
 
             if (updatedFilter.contains(value)) {
                 updatedFilter.remove(value)
@@ -97,6 +115,7 @@ class LibraryViewModel @Inject constructor(
         onFilterApps()
     }
 
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
     fun onPageChange(pageIncrement: Int) {
         // Amount to change by
         var toPage = max(0, paginationCurrentPage + pageIncrement)
@@ -145,6 +164,32 @@ class LibraryViewModel @Inject constructor(
                     } else {
                         true
                     }
+========
+    private fun onFilterApps() {
+        if (_state.value.isLoading) return
+
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+
+            val currentState = _state.value
+            val query = currentState.searchQuery
+            val filters = currentState.appInfoSortType
+
+            val userAccountId = SteamService.userSteamId!!.accountID.toInt()
+            val familyMembersList = SteamService.familyMembers.ifEmpty { listOf(userAccountId) }
+            val currentFilter = AppFilter.getAppType(filters)
+
+            Timber.tag("LibraryViewModel").d("Applying filter: $currentFilter")
+
+            val result = appList
+                .asSequence()
+                .filter { app ->
+                    familyMembersList.any { app.ownerAccountId.contains(it) } &&
+                        currentFilter.any { app.type == it } &&
+                        (filters.contains(AppFilter.SHARED) || app.ownerAccountId.contains(userAccountId)) &&
+                        (query.isEmpty() || app.name.contains(query, ignoreCase = true)) &&
+                        (!filters.contains(AppFilter.INSTALLED) || SteamService.isAppInstalled(app.id))
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/library/LibraryViewModel.kt
                 }
                 .sortedWith(
                     // Comes from DAO in alphabetical order
@@ -170,11 +215,12 @@ class LibraryViewModel @Inject constructor(
                         appId = item.id,
                         name = item.name,
                         iconHash = item.clientIconHash,
-                        isShared = !item.ownerAccountId.contains(SteamService.userSteamId!!.accountID.toInt()),
+                        isShared = !item.ownerAccountId.contains(userAccountId),
                     )
                 }
                 .toList()
 
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/model/LibraryViewModel.kt
             Timber.tag("LibraryViewModel").d("Filtered list size: ${totalFound}")
             _state.update {
                 it.copy(
@@ -184,6 +230,11 @@ class LibraryViewModel @Inject constructor(
                     totalAppsInFilter = totalFound,
                     )
             }
+========
+            Timber.tag("LibraryViewModel").d("Filtered list size: ${result.size}")
+
+            _state.update { it.copy(appInfoList = result, isLoading = false) }
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/library/LibraryViewModel.kt
         }
     }
 }

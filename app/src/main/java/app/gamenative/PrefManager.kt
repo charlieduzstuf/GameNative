@@ -18,6 +18,7 @@ import app.gamenative.ui.enums.AppFilter
 import app.gamenative.ui.enums.HomeDestination
 import app.gamenative.ui.enums.Orientation
 import app.gamenative.Constants
+import app.gamenative.utils.Crypto
 import com.materialkolor.PaletteStyle
 import com.winlator.box86_64.Box86_64Preset
 import com.winlator.container.Container
@@ -95,32 +96,87 @@ object PrefManager {
         setPref(floatPreferencesKey(key), value)
 
     @Suppress("SameParameterValue")
-    private fun <T> getPref(key: Preferences.Key<T>, defaultValue: T): T = runBlocking {
-        dataStore.data.first()[key] ?: defaultValue
+    private fun <T> getPref(key: Preferences.Key<T>, defaultValue: T): T = runBlocking(Dispatchers.IO) {
+        val result = dataStore.data.first()[key] ?: defaultValue
+
+        val blacklist = listOf(
+            CLIENT_ID.name, USER_NAME.name, ACCESS_TOKEN_ENC.name, REFRESH_TOKEN_ENC.name,
+            "access_token", "refresh_token", "password", // Legacy keys
+        )
+        if (key.name !in blacklist) {
+            Timber.i("Getting preference: ${key.name} with value: $result")
+        }
+
+        result
     }
 
     @Suppress("SameParameterValue")
     private fun <T> setPref(key: Preferences.Key<T>, value: T) {
         scope.launch {
             dataStore.edit { pref -> pref[key] = value }
+
+            val blacklist = listOf(
+                CLIENT_ID.name, USER_NAME.name, ACCESS_TOKEN_ENC.name, REFRESH_TOKEN_ENC.name,
+                "access_token", "refresh_token", "password", // Legacy keys
+            )
+            if (key.name !in blacklist) {
+                Timber.i("Setting preference: ${key.name} with value: $value")
+            }
         }
     }
 
     private fun <T> removePref(key: Preferences.Key<T>) {
         scope.launch {
             dataStore.edit { pref -> pref.remove(key) }
+            Timber.i("Removing preference: ${key.name}")
         }
     }
 
-    /* PICS */
+    // Yeah!
+    fun resetDefaultContainer() {
+        removePref(SCREEN_SIZE)
+        removePref(ENV_VARS)
+        removePref(GRAPHICS_DRIVER)
+        removePref(DXWRAPPER)
+        removePref(DXWRAPPER_CONFIG)
+        removePref(AUDIO_DRIVER)
+        removePref(WIN_COMPONENTS)
+        removePref(DRIVES)
+        removePref(SHOW_FPS)
+        removePref(CPU_LIST)
+        removePref(CPU_LIST_WOW64)
+        removePref(WOW64_MODE)
+        removePref(STARTUP_SELECTION)
+        removePref(BOX_86_VERSION)
+        removePref(BOX_64_VERSION)
+        removePref(BOX86_PRESET)
+        removePref(BOX64_PRESET)
+        removePref(LAUNCH_OPTIONS)
+        removePref(CSMT)
+        removePref(VIDEO_PCI_DEVICE_ID)
+        removePref(OFFSCREEN_RENDERING_MODE)
+        removePref(STRICT_SHADER_MATH)
+        removePref(VIDEO_MEMORY_SIZE)
+        removePref(MOUSE_WARP_OVERRIDE)
+    }
+
+    // region PICS
     private val LAST_PICS_CHANGE_NUMBER = intPreferencesKey("last_pics_change_number")
     var lastPICSChangeNumber: Int
         get() = getPref(LAST_PICS_CHANGE_NUMBER, 0)
         set(value) {
             setPref(LAST_PICS_CHANGE_NUMBER, value)
         }
+    // endregion
 
-    /* Container Default Settings */
+    // region Container Default Settings
+    private val LAUNCH_OPTIONS = stringPreferencesKey("launch_params")
+    var launchParams: String
+        get() = getPref(LAUNCH_OPTIONS, "")
+        set(value) {
+            setPref(LAUNCH_OPTIONS, value)
+        }
+
     private val SCREEN_SIZE = stringPreferencesKey("screen_size")
     var screenSize: String
         get() = getPref(SCREEN_SIZE, Container.DEFAULT_SCREEN_SIZE)
@@ -310,7 +366,9 @@ object PrefManager {
         set(value) {
             setPref(BOX_64_VERSION, value)
         }
+    // endregion
 
+<<<<<<< HEAD:app/src/main/java/app/gamenative/PrefManager.kt
     private val EXEC_ARGS = stringPreferencesKey("exec_args")
     var execArgs: String
         get() = getPref(EXEC_ARGS, "")
@@ -323,11 +381,19 @@ object PrefManager {
     private val RECENTLY_CRASHED = booleanPreferencesKey("recently_crashed")
     var recentlyCrashed: Boolean
         get() = getPref(RECENTLY_CRASHED, false)
+=======
+    // region Login Info
+    // Special: Because null value.
+    private val CLIENT_ID = longPreferencesKey("client_id")
+    var clientId: Long?
+        get() = runBlocking { dataStore.data.first()[CLIENT_ID] }
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/PrefManager.kt
         set(value) {
-            setPref(RECENTLY_CRASHED, value)
+            scope.launch {
+                dataStore.edit { pref -> pref[CLIENT_ID] = value!! }
+            }
         }
 
-    /* Login Info */
     private val CELL_ID = intPreferencesKey("cell_id")
     private val CELL_ID_MANUALLY_SET = booleanPreferencesKey("cell_id_manually_set")
 
@@ -385,29 +451,6 @@ object PrefManager {
             setPref(REFRESH_TOKEN_ENC, bytes)
         }
 
-    // Special: Because null value.
-    private val CLIENT_ID = longPreferencesKey("client_id")
-    var clientId: Long?
-        get() = runBlocking { dataStore.data.first()[CLIENT_ID] }
-        set(value) {
-            scope.launch {
-                dataStore.edit { pref -> pref[CLIENT_ID] = value!! }
-            }
-        }
-
-    /**
-     * Get or Set the last known Persona State. See [EPersonaState]
-     */
-    private val LIBRARY_FILTER = intPreferencesKey("library_filter")
-    var libraryFilter: EnumSet<AppFilter>
-        get() {
-            val value = getPref(LIBRARY_FILTER, AppFilter.toFlags(EnumSet.of(AppFilter.GAME)))
-            return AppFilter.fromFlags(value)
-        }
-        set(value) {
-            setPref(LIBRARY_FILTER, AppFilter.toFlags(value))
-        }
-
     private val PERSONA_STATE = intPreferencesKey("persona_state")
     var personaState: EPersonaState
         get() {
@@ -416,6 +459,15 @@ object PrefManager {
         }
         set(value) {
             setPref(PERSONA_STATE, value.code())
+        }
+    // endregion
+
+    // region App
+    private val RECENTLY_CRASHED = booleanPreferencesKey("recently_crashed")
+    var recentlyCrashed: Boolean
+        get() = getPref(RECENTLY_CRASHED, false)
+        set(value) {
+            setPref(RECENTLY_CRASHED, value)
         }
 
     private val ALLOWED_ORIENTATION = intPreferencesKey("allowed_orientation")
@@ -471,6 +523,33 @@ object PrefManager {
             setPref(START_SCREEN, value.ordinal)
         }
 
+    // Whether to open links internally with a webview or open externally with a user's browser.
+    private val OPEN_WEB_LINKS_EXTERNALLY = booleanPreferencesKey("open_web_links_externally")
+    var openWebLinksExternally: Boolean
+        get() = getPref(OPEN_WEB_LINKS_EXTERNALLY, true)
+        set(value) {
+            setPref(OPEN_WEB_LINKS_EXTERNALLY, value)
+        }
+
+    private val BROADCAST_PLAYING_GAME = booleanPreferencesKey("broadcast_playing_game")
+    var broadcastPlayingGame: Boolean
+        get() = getPref(BROADCAST_PLAYING_GAME, true)
+        set(value) {
+            setPref(BROADCAST_PLAYING_GAME, value)
+        }
+    // endregion
+
+    // region Screens
+    private val LIBRARY_FILTER = intPreferencesKey("library_filter")
+    var libraryFilter: EnumSet<AppFilter>
+        get() {
+            val value = getPref(LIBRARY_FILTER, AppFilter.toFlags(EnumSet.of(AppFilter.GAME)))
+            return AppFilter.fromFlags(value)
+        }
+        set(value) {
+            setPref(LIBRARY_FILTER, AppFilter.toFlags(value))
+        }
+
     private val FRIENDS_LIST_HEADER = stringPreferencesKey("friends_list_header")
     var friendsListHeader: Set<String>
         get() {
@@ -488,6 +567,7 @@ object PrefManager {
         set(value) {
             setPref(ACK_CHAT_PREVIEW, value)
         }
+<<<<<<< HEAD:app/src/main/java/app/gamenative/PrefManager.kt
 
     // Whether to open links internally with a webview or open externally with a user's browser.
     private val OPEN_WEB_LINKS_EXTERNALLY = booleanPreferencesKey("open_web_links_externally")
@@ -538,4 +618,7 @@ object PrefManager {
     var wineDebugChannels: String
         get() = getPref(WINE_DEBUG_CHANNELS, Constants.XServer.DEFAULT_WINE_DEBUG_CHANNELS)
         set(value) = setPref(WINE_DEBUG_CHANNELS, value)
+=======
+    // endregion
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/PrefManager.kt
 }

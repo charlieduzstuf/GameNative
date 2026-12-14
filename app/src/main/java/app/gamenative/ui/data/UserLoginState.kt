@@ -1,9 +1,13 @@
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/data/UserLoginState.kt
 package app.gamenative.ui.data
+========
+package com.OxGames.Pluvia.ui.screen.login
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/login/LoginState.kt
 
 import app.gamenative.enums.LoginResult
 import app.gamenative.enums.LoginScreen
 
-data class UserLoginState(
+data class LoginState(
     val username: String = "",
     val password: String = "",
     val rememberSession: Boolean = false,

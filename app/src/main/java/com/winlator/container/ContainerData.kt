@@ -39,6 +39,7 @@ data class ContainerData(
     val mouseWarpOverride: String = "disable",
     val shaderBackend: String = "glsl",
     val useGLSL: String = "enabled",
+<<<<<<< HEAD
     val sdlControllerAPI: Boolean = true,
     /** Enable XInput API **/
     val enableXInput: Boolean = true,
@@ -48,6 +49,10 @@ data class ContainerData(
     val dinputMapperType: Byte = 1,
     /** Disable external mouse input **/
     val disableMouseInput: Boolean = false,
+=======
+    // exe launch options
+    val launchParams: String = "",
+>>>>>>> pluvia/master
 ) {
     companion object {
         val Saver = mapSaver(
@@ -76,11 +81,15 @@ data class ContainerData(
                     "box86Preset" to state.box86Preset,
                     "box64Preset" to state.box64Preset,
                     "desktopTheme" to state.desktopTheme,
+<<<<<<< HEAD
                     "sdlControllerAPI" to state.sdlControllerAPI,
                     "enableXInput" to state.enableXInput,
                     "enableDInput" to state.enableDInput,
                     "dinputMapperType" to state.dinputMapperType,
                     "disableMouseInput" to state.disableMouseInput,
+=======
+                    "launchParams" to state.launchParams,
+>>>>>>> pluvia/master
                 )
             },
             restore = { savedMap ->
@@ -108,11 +117,15 @@ data class ContainerData(
                     box86Preset = savedMap["box86Preset"] as String,
                     box64Preset = savedMap["box64Preset"] as String,
                     desktopTheme = savedMap["desktopTheme"] as String,
+<<<<<<< HEAD
                     sdlControllerAPI = savedMap["sdlControllerAPI"] as Boolean,
                     enableXInput = savedMap["enableXInput"] as Boolean,
                     enableDInput = savedMap["enableDInput"] as Boolean,
                     dinputMapperType = savedMap["dinputMapperType"] as Byte,
                     disableMouseInput = savedMap["disableMouseInput"] as Boolean,
+=======
+                    launchParams = savedMap["launchParams"] as String,
+>>>>>>> pluvia/master
                 )
             },
         )

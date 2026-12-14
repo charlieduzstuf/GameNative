@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/util/Images.kt
 package app.gamenative.ui.util
+========
+package com.OxGames.Pluvia.ui.component
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/component/Images.kt
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -12,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,7 +72,7 @@ internal fun SteamIconImage(
             CircularProgressIndicator()
         },
         failure = {
-            Icon(Icons.Filled.QuestionMark, null)
+            Icon(imageVector = Icons.Filled.QuestionMark, contentDescription = stringResource(R.string.desc_failed_image))
         },
         previewPlaceholder = painterResource(R.drawable.ic_logo_color),
     )
@@ -85,7 +90,7 @@ fun EmoticonImage(
             CircularProgressIndicator()
         },
         failure = {
-            Icon(Icons.Filled.QuestionMark, null)
+            Icon(imageVector = Icons.Filled.QuestionMark, contentDescription = stringResource(R.string.desc_failed_image))
         },
         previewPlaceholder = painterResource(R.drawable.ic_logo_color),
     )

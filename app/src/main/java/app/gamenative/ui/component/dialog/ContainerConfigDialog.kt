@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material3.AlertDialog
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/ContainerConfigDialog.kt
 import app.gamenative.R
 import app.gamenative.ui.component.dialog.state.MessageDialogState
 import app.gamenative.ui.component.settings.SettingsCPUList
@@ -65,6 +67,18 @@ import app.gamenative.ui.component.settings.SettingsMultiListDropdown
 import app.gamenative.ui.theme.settingsTileColors
 import app.gamenative.ui.theme.settingsTileColorsAlt
 import app.gamenative.utils.ContainerUtils
+=======
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.enums.DialogType
+import com.OxGames.Pluvia.ui.component.dialog.state.MessageDialogState
+import com.OxGames.Pluvia.ui.component.settings.SettingsCPUList
+import com.OxGames.Pluvia.ui.component.settings.SettingsCenteredLabel
+import com.OxGames.Pluvia.ui.component.settings.SettingsEnvVars
+import com.OxGames.Pluvia.ui.component.settings.SettingsListDropdown
+import com.OxGames.Pluvia.ui.theme.settingsTileColors
+import com.OxGames.Pluvia.ui.theme.settingsTileColorsAlt
+import com.OxGames.Pluvia.utils.ContainerUtils
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/ContainerConfigDialog.kt
 import com.alorma.compose.settings.ui.SettingsGroup
 import com.alorma.compose.settings.ui.SettingsMenuLink
 import com.alorma.compose.settings.ui.SettingsSwitch
@@ -85,13 +99,14 @@ fun ContainerConfigDialog(
     default: Boolean = false,
     title: String,
     initialConfig: ContainerData = ContainerData(),
-    onDismissRequest: () -> Unit,
+    onDismiss: () -> Unit,
     onSave: (ContainerData) -> Unit,
+    onReset: (ContainerData) -> Unit,
 ) {
     if (visible) {
         val context = LocalContext.current
 
-        var config by rememberSaveable(stateSaver = ContainerData.Saver) {
+        var config by rememberSaveable(initialConfig, stateSaver = ContainerData.Saver) {
             mutableStateOf(initialConfig)
         }
 
@@ -208,10 +223,12 @@ fun ContainerConfigDialog(
             mutableIntStateOf(if (index >= 0) index else 0)
         }
 
-        var dismissDialogState by rememberSaveable(stateSaver = MessageDialogState.Saver) {
-            mutableStateOf(MessageDialogState(visible = false))
+        var msgDialogState by rememberSaveable(stateSaver = MessageDialogState.Saver) {
+            mutableStateOf(MessageDialogState(false))
         }
         var showEnvVarCreateDialog by rememberSaveable { mutableStateOf(false) }
+
+        var launchParams by rememberSaveable { mutableStateOf(config.launchParams) }
 
         val applyScreenSizeToConfig: () -> Unit = {
             val screenSize = if (screenSizeIndex == 0) {
@@ -228,27 +245,58 @@ fun ContainerConfigDialog(
 
         val onDismissCheck: () -> Unit = {
             if (initialConfig != config) {
-                dismissDialogState = MessageDialogState(
+                msgDialogState = MessageDialogState(
                     visible = true,
-                    title = "Unsaved Changes",
-                    message = "Are you sure you'd like to discard your changes?",
-                    confirmBtnText = "Discard",
-                    dismissBtnText = "Cancel",
+                    type = DialogType.CONTAINER_DISCARD,
+                    title = R.string.dialog_title_unsaved_changes,
+                    message = context.getString(R.string.dialog_message_unsaved_changes),
+                    confirmBtnText = R.string.discard,
+                    dismissBtnText = R.string.cancel,
                 )
             } else {
-                onDismissRequest()
+                onDismiss()
+            }
+        }
+
+        val onDismissRequest: (() -> Unit)?
+        val onDismissClick: (() -> Unit)?
+        val onConfirmClick: (() -> Unit)?
+        when (msgDialogState.type) {
+            DialogType.CONTAINER_DISCARD -> {
+                onConfirmClick = {
+                    onDismiss()
+                    msgDialogState = MessageDialogState(visible = false)
+                }
+                onDismissRequest = { msgDialogState = MessageDialogState(visible = false) }
+                onDismissClick = { msgDialogState = MessageDialogState(visible = false) }
+            }
+
+            DialogType.CONTAINER_RESET -> {
+                onConfirmClick = {
+                    onReset(config)
+                    msgDialogState = MessageDialogState(visible = false)
+                }
+                onDismissRequest = { msgDialogState = MessageDialogState(visible = false) }
+                onDismissClick = { msgDialogState = MessageDialogState(visible = false) }
+            }
+
+            else -> {
+                onDismissRequest = null
+                onDismissClick = null
+                onConfirmClick = null
             }
         }
 
         MessageDialog(
-            visible = dismissDialogState.visible,
-            title = dismissDialogState.title,
-            message = dismissDialogState.message,
-            confirmBtnText = dismissDialogState.confirmBtnText,
-            dismissBtnText = dismissDialogState.dismissBtnText,
-            onDismissRequest = { dismissDialogState = MessageDialogState(visible = false) },
-            onDismissClick = { dismissDialogState = MessageDialogState(visible = false) },
-            onConfirmClick = onDismissRequest,
+            visible = msgDialogState.visible,
+            onDismissRequest = onDismissRequest,
+            onConfirmClick = onConfirmClick,
+            confirmBtnText = msgDialogState.confirmBtnText,
+            onDismissClick = onDismissClick,
+            dismissBtnText = msgDialogState.dismissBtnText,
+            icon = msgDialogState.type.icon,
+            title = msgDialogState.title,
+            message = msgDialogState.message,
         )
 
         if (showEnvVarCreateDialog) {
@@ -256,7 +304,7 @@ fun ContainerConfigDialog(
             var envVarValue by rememberSaveable { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = { showEnvVarCreateDialog = false },
-                title = { Text(text = "New Environment Variable") },
+                title = { Text(text = stringResource(R.string.dialog_title_new_env_variable)) },
                 text = {
                     var knownVarsMenuOpen by rememberSaveable { mutableStateOf(false) }
                     Column {
@@ -264,14 +312,14 @@ fun ContainerConfigDialog(
                             OutlinedTextField(
                                 value = envVarName,
                                 onValueChange = { envVarName = it },
-                                label = { Text(text = "Name") },
+                                label = { Text(text = stringResource(R.string.name)) },
                                 trailingIcon = {
                                     IconButton(
                                         onClick = { knownVarsMenuOpen = true },
                                         content = {
                                             Icon(
                                                 imageVector = Icons.AutoMirrored.Outlined.ViewList,
-                                                contentDescription = "List known variable names",
+                                                contentDescription = stringResource(R.string.desc_container_known_variable_name),
                                             )
                                         },
                                     )
@@ -296,12 +344,13 @@ fun ContainerConfigDialog(
                                     }
                                 } else {
                                     DropdownMenuItem(
-                                        text = { Text(text = "No more known variables") },
+                                        text = { Text(text = stringResource(R.string.container_no_more_variables)) },
                                         onClick = {},
                                     )
                                 }
                             }
                         }
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/ContainerConfigDialog.kt
                         val selectedEnvVarInfo = EnvVarInfo.KNOWN_ENV_VARS[envVarName]
                         if (selectedEnvVarInfo?.selectionType == EnvVarSelectionType.MULTI_SELECT) {
                             var multiSelectedIndices by remember { mutableStateOf(listOf<Int>()) }
@@ -329,12 +378,19 @@ fun ContainerConfigDialog(
                                 label = { Text(text = "Value") },
                             )
                         }
+=======
+                        OutlinedTextField(
+                            value = envVarValue,
+                            onValueChange = { envVarValue = it },
+                            label = { Text(text = stringResource(R.string.value)) },
+                        )
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/ContainerConfigDialog.kt
                     }
                 },
                 dismissButton = {
                     TextButton(
                         onClick = { showEnvVarCreateDialog = false },
-                        content = { Text(text = "Cancel") },
+                        content = { Text(text = stringResource(R.string.cancel)) },
                     )
                 },
                 confirmButton = {
@@ -346,7 +402,7 @@ fun ContainerConfigDialog(
                             config = config.copy(envVars = envVars.toString())
                             showEnvVarCreateDialog = false
                         },
-                        content = { Text(text = "OK") },
+                        content = { Text(text = stringResource(R.string.ok)) },
                     )
                 },
             )
@@ -380,6 +436,19 @@ fun ContainerConfigDialog(
                             },
                             actions = {
                                 IconButton(
+                                    onClick = {
+                                        msgDialogState = MessageDialogState(
+                                            visible = true,
+                                            type = DialogType.CONTAINER_RESET,
+                                            title = R.string.dialog_title_reset_container,
+                                            message = context.getString(R.string.dialog_message_reset_container, title),
+                                            confirmBtnText = R.string.reset,
+                                            dismissBtnText = R.string.cancel,
+                                        )
+                                    },
+                                    content = { Icon(Icons.Default.RestartAlt, null) },
+                                )
+                                IconButton(
                                     onClick = { onSave(config) },
                                     content = { Icon(Icons.Default.Save, null) },
                                 )
@@ -401,7 +470,7 @@ fun ContainerConfigDialog(
                             .fillMaxSize(),
                     ) {
                         SettingsGroup(
-                            title = { Text(text = "General") },
+                            title = { Text(text = stringResource(R.string.general)) },
                         ) {
                             OutlinedTextField(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -419,7 +488,7 @@ fun ContainerConfigDialog(
                             )
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Screen Size") },
+                                title = { Text(text = stringResource(R.string.container_screen_size)) },
                                 value = screenSizeIndex,
                                 items = screenSizes,
                                 onItemSelected = {
@@ -437,7 +506,7 @@ fun ContainerConfigDialog(
                                                     applyScreenSizeToConfig()
                                                 },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                label = { Text(text = "Width") },
+                                                label = { Text(text = stringResource(R.string.width)) },
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
@@ -454,7 +523,7 @@ fun ContainerConfigDialog(
                                                     applyScreenSizeToConfig()
                                                 },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                label = { Text(text = "Height") },
+                                                label = { Text(text = stringResource(R.string.height)) },
                                             )
                                         }
                                     }
@@ -465,7 +534,7 @@ fun ContainerConfigDialog(
                             // TODO: add way to pick driver version
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Graphics Driver") },
+                                title = { Text(text = stringResource(R.string.container_gpu_driver)) },
                                 value = graphicsDriverIndex,
                                 items = graphicsDrivers,
                                 onItemSelected = {
@@ -495,7 +564,7 @@ fun ContainerConfigDialog(
                             // TODO: add way to pick DXVK version
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "DX Wrapper") },
+                                title = { Text(text = stringResource(R.string.container_dxvk_wrapper)) },
                                 value = dxWrapperIndex,
                                 items = dxWrappers,
                                 onItemSelected = {
@@ -532,7 +601,7 @@ fun ContainerConfigDialog(
                             // Audio Driver Dropdown
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Audio Driver") },
+                                title = { Text(text = stringResource(R.string.container_audio_driver)) },
                                 value = audioDriverIndex,
                                 items = audioDrivers,
                                 onItemSelected = {
@@ -542,13 +611,14 @@ fun ContainerConfigDialog(
                             )
                             SettingsSwitch(
                                 colors = settingsTileColorsAlt(),
-                                title = { Text(text = "Show FPS") },
+                                title = { Text(text = stringResource(R.string.container_show_fps)) },
                                 state = config.showFPS,
                                 onCheckedChange = {
                                     config = config.copy(showFPS = it)
                                 },
                             )
                         }
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/ContainerConfigDialog.kt
                         SettingsGroup(title = { Text(text = "Controller") }) {
                             if (!default) {
                                 SettingsSwitch(
@@ -597,11 +667,14 @@ fun ContainerConfigDialog(
                             )
                         }
                         SettingsGroup(title = { Text(text = "Wine Configuration") }) {
+=======
+                        SettingsGroup(title = { Text(text = stringResource(R.string.container_group_wine_config)) }) {
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/ContainerConfigDialog.kt
                             // TODO: add desktop settings
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "GPU Name") },
-                                subtitle = { Text(text = "WineD3D") },
+                                title = { Text(text = stringResource(R.string.container_gpu_name)) },
+                                subtitle = { Text(text = stringResource(R.string.container_wined3d)) },
                                 value = gpuNameIndex,
                                 items = gpuCards.values.map { it.name },
                                 onItemSelected = {
@@ -611,8 +684,8 @@ fun ContainerConfigDialog(
                             )
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Offscreen Rendering Mode") },
-                                subtitle = { Text(text = "WineD3D") },
+                                title = { Text(text = stringResource(R.string.container_offscreen_rendering_mode)) },
+                                subtitle = { Text(text = stringResource(R.string.container_wined3d)) },
                                 value = renderingModeIndex,
                                 items = renderingModes,
                                 onItemSelected = {
@@ -622,8 +695,8 @@ fun ContainerConfigDialog(
                             )
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Video Memory Size") },
-                                subtitle = { Text(text = "WineD3D") },
+                                title = { Text(text = stringResource(R.string.container_video_memory_size)) },
+                                subtitle = { Text(text = stringResource(R.string.container_wined3d)) },
                                 value = videoMemIndex,
                                 items = videoMemSizes,
                                 onItemSelected = {
@@ -633,8 +706,8 @@ fun ContainerConfigDialog(
                             )
                             SettingsSwitch(
                                 colors = settingsTileColorsAlt(),
-                                title = { Text(text = "Enable CSMT (Command Stream Multi-Thread)") },
-                                subtitle = { Text(text = "WineD3D") },
+                                title = { Text(text = stringResource(R.string.container_enable_csmt)) },
+                                subtitle = { Text(text = stringResource(R.string.container_wined3d)) },
                                 state = config.csmt,
                                 onCheckedChange = {
                                     config = config.copy(csmt = it)
@@ -642,8 +715,8 @@ fun ContainerConfigDialog(
                             )
                             SettingsSwitch(
                                 colors = settingsTileColorsAlt(),
-                                title = { Text(text = "Enable Strict Shader Math") },
-                                subtitle = { Text(text = "WineD3D") },
+                                title = { Text(text = stringResource(R.string.container_enable_strict_shader)) },
+                                subtitle = { Text(text = stringResource(R.string.container_wined3d)) },
                                 state = config.strictShaderMath,
                                 onCheckedChange = {
                                     config = config.copy(strictShaderMath = it)
@@ -651,8 +724,8 @@ fun ContainerConfigDialog(
                             )
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Mouse Warp Override") },
-                                subtitle = { Text(text = "DirectInput") },
+                                title = { Text(text = stringResource(R.string.container_mouse_warp)) },
+                                subtitle = { Text(text = stringResource(R.string.container_direct_input)) },
                                 value = mouseWarpIndex,
                                 items = mouseWarps,
                                 onItemSelected = {
@@ -661,7 +734,7 @@ fun ContainerConfigDialog(
                                 },
                             )
                         }
-                        SettingsGroup(title = { Text(text = "Win Components") }) {
+                        SettingsGroup(title = { Text(text = stringResource(R.string.container_group_win_components)) }) {
                             for (wincomponent in KeyValueSet(config.wincomponents)) {
                                 val compId = wincomponent[0]
                                 val compName = winComponentsItemTitle(compId)
@@ -669,7 +742,10 @@ fun ContainerConfigDialog(
                                 SettingsListDropdown(
                                     colors = settingsTileColors(),
                                     title = { Text(compName) },
-                                    subtitle = { Text(if (compId.startsWith("direct")) "DirectX" else "General") },
+                                    subtitle = {
+                                        val res = if (compId.startsWith("direct")) R.string.directx else R.string.general
+                                        Text(text = stringResource(res))
+                                    },
                                     value = compValue,
                                     items = winCompOpts,
                                     onItemSelected = {
@@ -680,7 +756,7 @@ fun ContainerConfigDialog(
                                 )
                             }
                         }
-                        SettingsGroup(title = { Text(text = "Environment Variables") }) {
+                        SettingsGroup(title = { Text(text = stringResource(R.string.container_group_env_vars)) }) {
                             val envVars = EnvVars(config.envVars)
                             if (config.envVars.isNotEmpty()) {
                                 SettingsEnvVars(
@@ -699,7 +775,10 @@ fun ContainerConfigDialog(
                                                 )
                                             },
                                             content = {
-                                                Icon(Icons.Filled.Delete, contentDescription = "Delete variable")
+                                                Icon(
+                                                    imageVector = Icons.Filled.Delete,
+                                                    contentDescription = stringResource(R.string.desc_delete_variable),
+                                                )
                                             },
                                         )
                                     },
@@ -707,7 +786,7 @@ fun ContainerConfigDialog(
                             } else {
                                 SettingsCenteredLabel(
                                     colors = settingsTileColors(),
-                                    title = { Text(text = "No environment variables") },
+                                    title = { Text(text = stringResource(R.string.container_no_env_variables)) },
                                 )
                             }
                             SettingsMenuLink(
@@ -718,7 +797,7 @@ fun ContainerConfigDialog(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.AddCircleOutline,
-                                            contentDescription = "Add environment variable",
+                                            contentDescription = stringResource(R.string.desc_add_env_variable),
                                         )
                                     }
                                 },
@@ -727,7 +806,7 @@ fun ContainerConfigDialog(
                                 },
                             )
                         }
-                        SettingsGroup(title = { Text(text = "Drives") }) {
+                        SettingsGroup(title = { Text(text = stringResource(R.string.container_group_drives)) }) {
                             // TODO: make the game drive un-deletable
                             // val directoryLauncher = rememberLauncherForActivityResult(
                             //     ActivityResultContracts.OpenDocumentTree()
@@ -745,8 +824,8 @@ fun ContainerConfigDialog(
                                     val drivePath = drive[1]
                                     SettingsMenuLink(
                                         colors = settingsTileColors(),
-                                        title = { Text(driveLetter) },
-                                        subtitle = { Text(drivePath) },
+                                        title = { Text(text = driveLetter) },
+                                        subtitle = { Text(text = drivePath) },
                                         onClick = {},
                                         // action = {
                                         //     IconButton(
@@ -763,7 +842,7 @@ fun ContainerConfigDialog(
                             } else {
                                 SettingsCenteredLabel(
                                     colors = settingsTileColors(),
-                                    title = { Text(text = "No drives") },
+                                    title = { Text(text = stringResource(R.string.container_no_drives)) },
                                 )
                             }
 
@@ -775,7 +854,7 @@ fun ContainerConfigDialog(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.AddCircleOutline,
-                                            contentDescription = "Add environment variable",
+                                            contentDescription = stringResource(R.string.desc_add_env_variable),
                                         )
                                     }
                                 },
@@ -786,11 +865,23 @@ fun ContainerConfigDialog(
                                 },
                             )
                         }
-                        SettingsGroup(title = { Text(text = "Advanced") }) {
+                        SettingsGroup(title = { Text(text = stringResource(R.string.container_group_launch_options)) }) {
+                            OutlinedTextField(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 32.dp),
+                                value = launchParams,
+                                onValueChange = {
+                                    launchParams = it
+                                    config = config.copy(launchParams = it)
+                                },
+                            )
+                        }
+                        SettingsGroup(title = { Text(text = stringResource(R.string.advanced)) }) {
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Box64 Version") },
-                                subtitle = { Text(text = "Box64") },
+                                title = { Text(text = stringResource(R.string.container_box64_version)) },
+                                subtitle = { Text(text = stringResource(R.string.box64)) },
                                 value = box64Versions.indexOfFirst { StringUtils.parseIdentifier(it) == config.box64Version },
                                 items = box64Versions,
                                 onItemSelected = {
@@ -802,7 +893,7 @@ fun ContainerConfigDialog(
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
                                 title = { Text(text = "Box64 Preset") },
-                                subtitle = { Text(text = "Box64") },
+                                subtitle = { Text(text = stringResource(R.string.box64)) },
                                 value = box64Presets.indexOfFirst { it.id == config.box64Preset },
                                 items = box64Presets.map { it.name },
                                 onItemSelected = {
@@ -813,8 +904,8 @@ fun ContainerConfigDialog(
                             )
                             SettingsListDropdown(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Startup Selection") },
-                                subtitle = { Text(text = "System") },
+                                title = { Text(text = stringResource(R.string.container_startup_selection)) },
+                                subtitle = { Text(text = stringResource(R.string.system)) },
                                 value = config.startupSelection.toInt(),
                                 items = startupSelectionEntries,
                                 onItemSelected = {
@@ -825,7 +916,7 @@ fun ContainerConfigDialog(
                             )
                             SettingsCPUList(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Processor Affinity") },
+                                title = { Text(text = stringResource(R.string.container_proc_affinity)) },
                                 value = config.cpuList,
                                 onValueChange = {
                                     config = config.copy(
@@ -835,7 +926,7 @@ fun ContainerConfigDialog(
                             )
                             SettingsCPUList(
                                 colors = settingsTileColors(),
-                                title = { Text(text = "Processor Affinity (32-bit apps)") },
+                                title = { Text(text = stringResource(R.string.container_proc_affinity_32)) },
                                 value = config.cpuListWoW64,
                                 onValueChange = { config = config.copy(cpuListWoW64 = it) },
                             )
@@ -865,3 +956,18 @@ private fun winComponentsItemTitle(string: String): String {
     }
     return stringResource(resource)
 }
+
+// won't render because of 'Environment' in Container
+// @Preview
+// @Preview
+// @Composable
+// private fun Preview_ContainerConfigDialog() {
+//    PluviaTheme {
+//        ContainerConfigDialog(
+//            title = "Title",
+//            initialConfig = ContainerData(),
+//            onDismissRequest = {},
+//            onSave = {},
+//        )
+//    }
+// }

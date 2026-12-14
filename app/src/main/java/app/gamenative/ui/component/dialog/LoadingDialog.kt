@@ -1,6 +1,7 @@
 package app.gamenative.ui.component.dialog
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,10 +13,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/component/dialog/LoadingDialog.kt
 import app.gamenative.ui.theme.PluviaTheme
+=======
+import com.OxGames.Pluvia.R
+import com.OxGames.Pluvia.ui.theme.PluviaTheme
+>>>>>>> pluvia/master:app/src/main/java/com/OxGames/Pluvia/ui/component/dialog/LoadingDialog.kt
 
 /**
  * @param progress A value between 0 and 1 (inclusive), if the value is below 0 then the bar is
@@ -26,7 +33,7 @@ fun LoadingDialog(
     visible: Boolean,
     onDismissRequest: () -> Unit = {},
     progress: Float,
-    message: String = "Loading...",
+    @StringRes message: Int = R.string.loading,
 ) {
     when {
         visible -> {
@@ -40,7 +47,7 @@ fun LoadingDialog(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(message)
+                        Text(text = stringResource(message))
                         Spacer(modifier = Modifier.height(16.dp))
                         if (progress >= 0) {
                             LinearProgressIndicator(

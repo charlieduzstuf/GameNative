@@ -1,8 +1,13 @@
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/model/UserLoginViewModel.kt
 package app.gamenative.ui.model
+========
+package com.OxGames.Pluvia.ui.screen.login
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/login/LoginViewModel.kt
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+<<<<<<<< HEAD:app/src/main/java/app/gamenative/ui/model/UserLoginViewModel.kt
 import app.gamenative.PluviaApp
 import app.gamenative.enums.LoginResult
 import app.gamenative.enums.LoginScreen
@@ -10,6 +15,14 @@ import app.gamenative.events.AndroidEvent
 import app.gamenative.events.SteamEvent
 import app.gamenative.service.SteamService
 import app.gamenative.ui.data.UserLoginState
+========
+import com.OxGames.Pluvia.PluviaApp
+import com.OxGames.Pluvia.enums.LoginResult
+import com.OxGames.Pluvia.enums.LoginScreen
+import com.OxGames.Pluvia.events.AndroidEvent
+import com.OxGames.Pluvia.events.SteamEvent
+import com.OxGames.Pluvia.service.SteamService
+>>>>>>>> pluvia/master:app/src/main/java/app/gamenative/ui/screen/login/LoginViewModel.kt
 import `in`.dragonbra.javasteam.steam.authentication.IAuthenticator
 import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.channels.Channel
@@ -22,9 +35,9 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import com.posthog.PostHog
 
-class UserLoginViewModel : ViewModel() {
-    private val _loginState = MutableStateFlow(UserLoginState())
-    val loginState: StateFlow<UserLoginState> = _loginState.asStateFlow()
+class LoginViewModel : ViewModel() {
+    private val _loginState = MutableStateFlow(LoginState())
+    val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
     private val _snackEvents = Channel<String>()
     val snackEvents = _snackEvents.receiveAsFlow()
@@ -48,7 +61,7 @@ class UserLoginViewModel : ViewModel() {
         }
 
         override fun getDeviceCode(previousCodeWasIncorrect: Boolean): CompletableFuture<String> {
-            Timber.d("Two-Factor, device code")
+            Timber.i("Two-Factor, device code")
 
             _loginState.update { currentState ->
                 currentState.copy(
@@ -72,7 +85,7 @@ class UserLoginViewModel : ViewModel() {
             email: String?,
             previousCodeWasIncorrect: Boolean,
         ): CompletableFuture<String> {
-            Timber.d("Two-Factor, asking for email code")
+            Timber.i("Two-Factor, asking for email code")
 
             _loginState.update { currentState ->
                 currentState.copy(
@@ -95,7 +108,7 @@ class UserLoginViewModel : ViewModel() {
     }
 
     private val onSteamConnected: (SteamEvent.Connected) -> Unit = {
-        Timber.i("Received is connected")
+        Timber.i("Received is connected. isAutoLoggingIn: ${it.isAutoLoggingIn}")
 
         _loginState.update { currentState ->
             currentState.copy(
@@ -118,6 +131,7 @@ class UserLoginViewModel : ViewModel() {
     }
 
     private val onLogonStarted: (SteamEvent.LogonStarted) -> Unit = {
+        Timber.i("Login Started")
         _loginState.update { currentState ->
             currentState.copy(isLoggingIn = true)
         }
@@ -166,12 +180,14 @@ class UserLoginViewModel : ViewModel() {
     }
 
     private val onQrChallengeReceived: (SteamEvent.QrChallengeReceived) -> Unit = {
+        // No need to log here since its logged in the service.
         _loginState.update { currentState ->
             currentState.copy(isQrFailed = false, qrCode = it.challengeUrl)
         }
     }
 
     private val onQrAuthEnded: (SteamEvent.QrAuthEnded) -> Unit = {
+        Timber.i("QR auth ended - success: ${it.success}")
         _loginState.update { currentState ->
             currentState.copy(isQrFailed = !it.success, qrCode = null)
         }
@@ -193,7 +209,7 @@ class UserLoginViewModel : ViewModel() {
     }
 
     init {
-        Timber.d("init")
+        Timber.d("Initializing")
 
         PluviaApp.events.on<SteamEvent.Connected, Unit>(onSteamConnected)
         PluviaApp.events.on<SteamEvent.Disconnected, Unit>(onSteamDisconnected)
@@ -207,7 +223,6 @@ class UserLoginViewModel : ViewModel() {
 
         val isLoggedIn = SteamService.isLoggedIn
         val isSteamConnected = SteamService.isConnected
-        Timber.d("Logged in? $isLoggedIn")
         if (isLoggedIn) {
             _loginState.update {
                 it.copy(isSteamConnected = isSteamConnected, isLoggingIn = true, isQrFailed = false, loginResult = LoginResult.Success)
@@ -217,9 +232,12 @@ class UserLoginViewModel : ViewModel() {
                 it.copy(isSteamConnected = isSteamConnected, isLoggingIn = false, isQrFailed = false, loginResult = LoginResult.Failed)
             }
         }
+
+        Timber.i("Logged in: $isLoggedIn")
     }
 
     override fun onCleared() {
+        super.onCleared()
         Timber.d("onCleared")
 
         PluviaApp.events.off<SteamEvent.Connected, Unit>(onSteamConnected)
@@ -235,14 +253,18 @@ class UserLoginViewModel : ViewModel() {
     }
 
     private fun showSnack(message: String) {
+        Timber.i("Snack message: $message")
         viewModelScope.launch {
             _snackEvents.send(message)
         }
     }
 
     fun onCredentialLogin() {
+        Timber.i("onCredentialLogin")
+
         with(_loginState.value) {
             if (username.isEmpty() && password.isEmpty()) {
+                Timber.w("onCredentialLogin, credentials were empty")
                 return@with
             }
 
@@ -258,6 +280,7 @@ class UserLoginViewModel : ViewModel() {
     }
 
     fun submit() {
+        Timber.i("Submitting TFA code, trying to log in")
         viewModelScope.launch {
             submitChannel.send(_loginState.value.twoFactorCode)
 
@@ -268,10 +291,13 @@ class UserLoginViewModel : ViewModel() {
     }
 
     fun onQrRetry() {
+        Timber.i("Retrying QR Auth")
         viewModelScope.launch { SteamService.startLoginWithQr() }
     }
 
     fun onShowLoginScreen(loginScreen: LoginScreen) {
+        Timber.i("onShowLoginScreen: ${loginScreen.name}")
+
         when (loginScreen) {
             LoginScreen.CREDENTIAL -> SteamService.stopLoginWithQr()
             LoginScreen.QR -> viewModelScope.launch { SteamService.startLoginWithQr() }
